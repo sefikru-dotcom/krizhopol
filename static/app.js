@@ -265,7 +265,8 @@
           (p.price_note ? '<div class="promo-price-note">' + esc(p.price_note) + '</div>' : '') +
         '</div>' +
         '<div class="promo-note">' + ico('info') + '<span>' + esc(p.details) + '</span></div>' +
-        '<button class="promo-cta" data-nav="book">' + ico('cal') +
+        '<button class="promo-cta" data-nav="book">' +
+          ico(/^\d|^от/.test(p.price) ? 'cal' : 'phone') +
           esc(p.cta || 'Забронировать') + '</button>' +
       '</div></div>';
   }
