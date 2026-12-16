@@ -366,19 +366,37 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, obj)
 
     def _err(self, code, msg):
+        # Ответ на POST без вычитанного тела рвёт keep-alive: остаток уезжает
+        # в следующее соединение как «Bad request syntax». Одно место — все отказы.
+        if self.command == 'POST' and not getattr(self, '_body_done', False):
+            self._drain()
         # Причина отказа видна в журнале: без этого 400 неотличим от 400.
         if code >= 400 and _DEBUG:
             print(f'  ! {code} {self.path} → {msg}', flush=True)
         self._json(code, {'error': msg})
 
     def _body(self):
+        self._body_done = True
         try:
             n = int(self.headers.get('Content-Length') or 0)
             if n <= 0 or n > 200_000:
+                # Тело всё равно надо вычитать, иначе остаток уедет в следующее
+                # keep-alive соединение и оно упадёт с «Bad request syntax».
+                if 0 < n <= 200_000:
+                    self.rfile.read(n)
                 return {}
             return json.loads(self.rfile.read(n).decode('utf-8'))
         except Exception:
             return {}
+
+    def _drain(self):
+        """Вычитать тело POST перед ответом 4xx: без этого рвётся keep-alive."""
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+            if 0 < n <= 200_000:
+                self.rfile.read(n)
+        except Exception:
+            pass
 
     def _ip(self):
         return (self.headers.get('X-Real-IP') or
@@ -439,6 +457,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        # Флаг «тело прочитано» живёт в объекте соединения, а не запроса:
+        # без сброса второй POST на том же сокете считался бы уже вычитанным.
+        self._body_done = False
         try:
             if path == '/api/book':
                 return self._book()
