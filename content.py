@@ -18,6 +18,16 @@ BRAND = {
     "vk": "https://vk.ru/barkrizhopol",
     "whatsapp": "https://api.whatsapp.com/send/?phone=79624550355",
     "route": "https://yandex.ru/maps/-/CTt~VZY4",
+    # Страницы заведения на картах: отдаём в /api/site, чтобы не хардкодить в JS.
+    # 2ГИС — id 8022565117234864, Яндекс — 88221887610, караоке «Союз» — 84815265192.
+    "reviews_ext": [
+        {"name": "2ГИС", "rating": "4.7", "count": "358 оценок",
+         "url": "https://2gis.ru/stavropol/firm/8022565117234864/tab/reviews"},
+        {"name": "Яндекс Карты", "rating": "4.5", "count": "2140 оценок",
+         "url": "https://yandex.ru/maps/org/kryzhopol/88221887610/reviews/"},
+        {"name": "Караоке «Союз»", "rating": "4.7", "count": "197 оценок", "map": "Яндекс",
+         "url": "https://yandex.ru/maps/org/soyuz/84815265192/reviews/"},
+    ],
     "legal": "ИП Кобозев Михаил Иванович · ИНН 263606184524 · ОГРН 321265100142145876",
     "age": "18+",
     "demo_note": "Демо-прототип NFC-витрины. Цены и наличие уточняйте у администратора.",

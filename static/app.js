@@ -11,7 +11,7 @@
     query: '',
     booking: { zone: null, date: null, time: null, guests: 2 },
     avail: null,
-    reviewRating: 5,
+    reviewRating: 0,
     installEvt: null,
   };
 
@@ -602,11 +602,22 @@
 
   // ---------- отзывы ----------
   function screenReviews() {
+    var ext = (S.data && S.data.brand && S.data.brand.reviews_ext) || [];
     return '<div class="screen"><div class="wrap">' +
       '<div class="sec" style="padding:18px 0 4px"><h1 style="font-size:26px">Отзывы</h1>' +
       '<p class="muted" style="font-size:13px;margin-top:4px">Публикуем после проверки администратором</p></div>' +
+      (ext.length ? '<div class="rev-ext">' +
+        '<div class="rev-ext-h">Почитать и оценить на картах</div>' +
+        ext.map(function (e) {
+          return '<a class="rev-ext-a" href="' + esc(e.url) + '" target="_blank" rel="noopener">' +
+            '<span class="rev-ext-n">' + esc(e.name) +
+              '<small>' + esc((e.map ? e.map + ' · ' : '') + e.count) + '</small></span>' +
+            '<span class="rev-ext-r"><b>' + esc(e.rating) + '</b>' + ico('star') + '</span>' +
+            ico('ext') + '</a>';
+        }).join('') + '</div>' : '') +
       '<div class="card" style="margin-top:12px">' +
-        '<span class="label">Оценка</span><div class="star-pick" id="starPick">' +
+        '<span class="label">Оценка <span class="muted" style="text-transform:none;letter-spacing:0" ' +
+          'id="starHint">— поставьте от 1 до 5</span></span><div class="star-pick" id="starPick">' +
         [1, 2, 3, 4, 5].map(function (i) {
           return '<b data-star="' + i + '" class="' + (i <= S.reviewRating ? 'on' : '') + '">★</b>';
         }).join('') + '</div>' +
@@ -650,11 +661,17 @@
       trap: (($('#revTrap') || {}).value || '')
     };
     function fail(m) { if (box) box.innerHTML = '<div class="alert err">' + esc(m) + '</div>'; }
+    // Оценка по умолчанию не выставляется: иначе гость отправлял пятёрку,
+    // просто не заметив звёзд.
+    if (!payload.rating) return fail('Поставьте оценку — от 1 до 5 звёзд');
     if (payload.text.length < 5) return fail('Напишите пару слов');
     api('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function () {
         if (box) box.innerHTML = '<div class="alert ok">Спасибо! Отзыв уйдёт в ленту после проверки.</div>';
         var t = $('#revText'); if (t) t.value = '';
+        S.reviewRating = 0;
+        $$('#starPick b').forEach(function (b) { b.classList.remove('on'); });
+        var hint = $('#starHint'); if (hint) hint.style.display = '';
       })
       .catch(function (e) { fail(e.message || 'Не удалось отправить'); });
   }
@@ -902,6 +919,7 @@
       var star = t.closest('[data-star]');
       if (star) {
         S.reviewRating = +star.getAttribute('data-star');
+        var sh = $('#starHint'); if (sh) sh.style.display = 'none';
         $$('#starPick b').forEach(function (b) {
           b.classList.toggle('on', +b.getAttribute('data-star') <= S.reviewRating);
         });
@@ -1005,7 +1023,9 @@
       plus: '<path d="M12 5v14M5 12h14"/>',
       clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       route: '<path d="M4 19h4a4 4 0 0 0 4-4V9a4 4 0 0 1 4-4h4"/><path d="m17 2 3 3-3 3"/><circle cx="4" cy="19" r="2"/>',
-      vk: '<path d="M4 8h2c.6 3 1.8 5 3 6V8h2v4c1-.4 2-1.6 2.6-4H16c-.4 2-1.4 3.4-2.4 4 1 .6 2.2 2 2.8 3.6h-2.4c-.5-1.2-1.4-2.4-2.6-2.8V16H9.6C6.4 16 4.6 13 4 8z"/>'
+      vk: '<path d="M4 8h2c.6 3 1.8 5 3 6V8h2v4c1-.4 2-1.6 2.6-4H16c-.4 2-1.4 3.4-2.4 4 1 .6 2.2 2 2.8 3.6h-2.4c-.5-1.2-1.4-2.4-2.6-2.8V16H9.6C6.4 16 4.6 13 4 8z"/>',
+      star: '<path d="m12 3.5 2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.9l6.1-.8z"/>',
+      ext: '<path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
     }[name] || '';
     return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
       'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
