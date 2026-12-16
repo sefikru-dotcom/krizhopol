@@ -71,7 +71,9 @@
   }
 
   function renderOverview() {
-    var s = A.overview || {};
+    // API отдаёт сводку как {stats: {...}} — читаем вложенный объект,
+    // иначе все плитки показывали прочерки при живых цифрах.
+    var s = (A.overview || {}).stats || {};
     return '<div class="stat-grid">' +
       stat('Брони сегодня', s.bookings_today) +
       stat('Ждут', s.bookings_pending) +

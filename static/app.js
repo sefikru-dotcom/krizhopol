@@ -851,7 +851,11 @@
         S.menuCat = cat.getAttribute('data-cat');
         $('#menuBody').innerHTML = menuBody();
         $$('#cats .chip').forEach(function (x) {
-          x.classList.toggle('on', x.getAttribute('data-cat') === S.menuCat);
+          var on = x.getAttribute('data-cat') === S.menuCat;
+          x.classList.toggle('on', on);
+          // Активный чип подкручиваем в видимую область: разделов много,
+          // и выбранный иначе оставался за правым краем.
+          if (on) x.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         });
         return;
       }
