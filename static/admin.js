@@ -191,16 +191,21 @@
       '</div>' +
       '<input class="inp" id="newDesc" placeholder="Описание (необязательно)" style="margin-bottom:8px">' +
       '<div class="add-grid" style="grid-template-columns:1fr 1fr 1fr">' +
-        '<input class="inp" id="newWeight" placeholder="Выход">' +
-        '<select class="inp" id="newSection">' + A.menu.map(function (s) {
-          return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>';
-        }).join('') + '</select>' +
+        '<input class="inp" id="newWeight" placeholder="Выход, г/мл">' +
+        // Первый пункт — подсказка, а не категория: иначе позиция молча
+        // уезжала в «Закуски к пиву», если оператор не тронул селект.
+        '<select class="inp" id="newSection"><option value="">— раздел —</option>' +
+          A.menu.map(function (s) {
+            return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>';
+          }).join('') + '</select>' +
         '<select class="inp" id="newBar"><option value="0">Кухня</option><option value="1">Бар</option></select>' +
       '</div>' +
       '<button class="btn btn-sm" id="newAdd" style="margin-top:9px">Добавить</button></div>' +
       A.menu.map(function (sec) {
+        var stops = sec.items.filter(function (it) { return it.stop; }).length;
         return '<details class="menu-sec"><summary>' + esc(sec.name) +
-          '<span>' + sec.items.length + ' позиций</span></summary>' +
+          '<span>' + sec.items.length + ' позиций' +
+          (stops ? ' · <b style="color:var(--warn)">в стопе ' + stops + '</b>' : '') + '</span></summary>' +
           sec.items.map(function (it) {
             return '<div class="mrow"><div class="mrow-t">' + esc(it.title) +
               (it.weight ? '<small>' + esc(it.weight) + '</small>' : '') + '</div>' +
@@ -285,7 +290,11 @@
     var main = $('#apMain');
     main.innerHTML = (RENDER[A.tab] || renderOverview)();
     $$('#tabs .tab').forEach(function (t) {
-      t.classList.toggle('on', t.getAttribute('data-tab') === A.tab);
+      var on = t.getAttribute('data-tab') === A.tab;
+      t.classList.toggle('on', on);
+      // Активную вкладку подкручиваем в видимую область: вкладок больше,
+      // чем влезает в 393px, и «Меню» иначе оставалось за правым краем.
+      if (on) t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     });
     var counts = {
       cBookings: A.overview ? A.overview.stats.bookings_pending : '',
@@ -382,7 +391,8 @@
         var price = +((($('#newPrice') || {}).value) || 0);
         if (!title.trim() || !price) return toast('Нужны название и цена', true);
         var secSel = $('#newSection');
-        var secName = secSel && secSel.selectedOptions.length ? secSel.selectedOptions[0].textContent : 'Новинки';
+        if (!secSel || !secSel.value) return toast('Выберите раздел меню', true);
+        var secName = secSel.selectedOptions.length ? secSel.selectedOptions[0].textContent : 'Новинки';
         post('/menu/add', {
           section: secSel ? secSel.value : 'extra',
           section_name: secName, title: title.trim(), price: price,
