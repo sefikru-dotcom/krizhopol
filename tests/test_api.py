@@ -339,23 +339,26 @@ class AdminTest(unittest.TestCase):
     def test_post_body_drained_before_4xx(self):
         """Ответ 4xx на POST не должен ломать keep-alive соединение.
 
-        Раньше тело отклонённого запроса не вычитывалось: остаток JSON уезжал
-        в следующий запрос по тому же сокету → «Bad request syntax». Проявляется
-        только на отказе ДО чтения тела (429 rate-limit).
+        Тело отклонённого запроса обязано быть вычитано: иначе остаток JSON
+        уезжает в следующий запрос по тому же сокету → «Bad request syntax».
+        Проявляется на отказе ДО чтения тела (429 rate-limit).
         """
         import http.client
         conn = http.client.HTTPConnection('127.0.0.1', self.port, timeout=10)
         try:
-            for i in range(7):  # лимит брони — 6 за 10 минут
+            # Лимит брони общий на весь прогон, поэтому не считаем запросы,
+            # а идём до первого 429 — тест не зависит от соседних тестов.
+            status = None
+            for _ in range(12):
                 conn.request('POST', '/api/book',
                              json.dumps({'zone': 'hall', 'date': '2030-01-01', 'name': 'x'}),
                              {'Content-Type': 'application/json'})
                 r = conn.getresponse()
                 r.read()
-                if i < 6:
-                    self.assertEqual(r.status, 400, f'запрос {i + 1}')
-            self.assertEqual(r.status, 429, 'лимит сработал')
-            # следующий запрос по тому же соединению должен быть разобран
+                status = r.status
+                if status == 429:
+                    break
+            self.assertEqual(status, 429, 'лимит должен сработать')
             conn.request('GET', '/api/health')
             r = conn.getresponse()
             body = r.read()
