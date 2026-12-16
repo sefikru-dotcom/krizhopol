@@ -54,9 +54,9 @@ svg{flex:0 0 auto}
   display:grid;place-items:center;font-size:11px;font-weight:800;color:#FFF6E9;
   box-shadow:0 0 0 3px rgba(196,36,42,.12);
 }
-.brand-txt{min-width:0}
-.brand-name{font-size:15px;font-weight:800;letter-spacing:.16em;line-height:1.1;white-space:nowrap}
-.brand-sub{font-size:9.5px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.brand-txt{min-width:0;display:flex;flex-direction:column;gap:1px;align-items:flex-start}
+.brand-name{display:block;font-size:15px;font-weight:800;letter-spacing:.16em;line-height:1.1;white-space:nowrap}
+.brand-sub{display:block;font-size:9px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;line-height:1}
 .top-sp{flex:1}
 .icon-btn{
   width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
@@ -266,9 +266,10 @@ textarea.inp{height:auto;min-height:84px;padding:12px 14px;resize:vertical;line-
   background:var(--surface);text-align:center;
 }
 .date-btn.on{background:var(--accent);border-color:var(--accent)}
-.date-btn .dw{font-size:10.5px;color:var(--muted);text-transform:capitalize}
+.date-btn .dw{display:block;font-size:10.5px;color:var(--muted);text-transform:capitalize;line-height:1.25}
+.date-btn .dw-long{font-size:9px;letter-spacing:-.01em;white-space:nowrap}
 .date-btn.on .dw,.date-btn.on .dn{color:#fff}
-.date-btn .dn{font-size:17px;font-weight:700;margin-top:1px}
+.date-btn .dn{display:block;font-size:17px;font-weight:700;margin-top:1px}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .slot{
   min-height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);
@@ -301,7 +302,9 @@ textarea.inp{height:auto;min-height:84px;padding:12px 14px;resize:vertical;line-
   background:var(--surface-2);border:1px solid var(--line-2);display:grid;place-items:center;
   font-size:12px;font-weight:700;color:var(--gold)}
 .song-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.song{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+.song{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:6px 10px;
+  background:var(--surface);text-align:left;min-height:32px}
+.song:active{border-color:var(--accent);color:var(--text)}
 
 /* ---------- афиша ---------- */
 .event{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);margin-bottom:12px}

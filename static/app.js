@@ -395,9 +395,10 @@
       var dd = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i);
       var iso = dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate());
       var dw = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][dd.getDay()];
-      var label = i === 0 ? 'сег' : (i === 1 ? 'зав' : dw);
+      var label = i === 0 ? 'сегодня' : (i === 1 ? 'завтра' : dw);
+      var cls = i < 2 ? ' dw-long' : '';
       out += '<button class="date-btn' + (S.booking.date === iso ? ' on' : '') + '" data-date="' + iso + '">' +
-        '<span class="dw">' + label + '</span><span class="dn">' + dd.getDate() + '</span></button>';
+        '<span class="dw' + cls + '">' + label + '</span><span class="dn">' + dd.getDate() + '</span></button>';
     }
     return out;
   }
@@ -502,15 +503,21 @@
           '<p class="muted" style="font-size:12.5px;margin-bottom:12px">Оставьте заявку — ведущий объявит вас в зале. ' +
           'Или подойдите к звукорежиссёру.</p>' +
           '<div id="songAlert"></div>' +
-          '<div class="form-row"><input class="inp" id="songTitle" placeholder="Песня или исполнитель" maxlength="120"></div>' +
-          '<div class="form-row"><input class="inp" id="songName" placeholder="Как вас объявить" maxlength="60"></div>' +
-          '<div class="form-row"><input class="inp" id="songPhone" type="tel" inputmode="tel" placeholder="Телефон — необязательно" maxlength="18"></div>' +
-          '<button class="btn btn-gold" id="songGo">' + ico('mic') + 'Отправить заявку</button>' +
+          '<div class="form-row"><span class="label">Песня</span>' +
+            '<input class="inp" id="songTitle" placeholder="Название или исполнитель" maxlength="120"></div>' +
+          '<div class="form-row"><span class="label">Как вас объявить</span>' +
+            '<input class="inp" id="songName" placeholder="Имя, компания или тост" maxlength="60"></div>' +
+          '<div class="form-row"><span class="label">Телефон <span class="muted" style="text-transform:none;letter-spacing:0">— необязательно</span></span>' +
+            '<input class="inp" id="songPhone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" maxlength="18"></div>' +
+          '<button class="btn btn-ghost" id="songGo">' + ico('mic') + 'Отправить заявку</button>' +
         '</div>' +
       '</section>' +
       '<section class="sec"><div class="sec-head"><h2 class="sec-title">Что поют у нас</h2></div>' +
-        '<div class="song-list">' + k.songs.map(function (s) { return '<span class="song">' + esc(s) + '</span>'; }).join('') + '</div>' +
-        '<p class="muted" style="font-size:12px;margin-top:10px">Каталог шире — спросите у звукорежиссёра, найдём почти всё.</p>' +
+        '<div class="song-list">' + k.songs.map(function (s) {
+          return '<button class="song" data-song="' + esc(s) + '">' + esc(s) + '</button>';
+        }).join('') + '</div>' +
+        '<p class="muted" style="font-size:12px;margin-top:10px">Нажмите на песню — подставим в заявку. ' +
+        'Каталог шире, спросите у звукорежиссёра, найдём почти всё.</p>' +
       '</section>' +
       '<div style="height:8px"></div>' + helpLink() +
       '</div></div>';
@@ -831,6 +838,15 @@
       var bz = t.closest('[data-book-zone]');
       if (bz) { go('book', { zone: bz.getAttribute('data-book-zone') }); return; }
       if (t.closest('[data-cart]')) { openCart(); return; }
+      var sg = t.closest('[data-song]');
+      if (sg) {
+        var st = $('#songTitle');
+        if (st) { st.value = sg.getAttribute('data-song'); }
+        var sn = $('#songName');
+        if (sn && !sn.value) sn.focus(); else if (st) st.focus();
+        toast('Песня подставлена в заявку');
+        return;
+      }
       var add = t.closest('[data-add]');
       if (add) { addToCart(+add.getAttribute('data-add')); return; }
       var cat = t.closest('[data-cat]');
