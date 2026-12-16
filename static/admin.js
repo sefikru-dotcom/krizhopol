@@ -217,21 +217,40 @@
     return html;
   }
 
+  var ART = ['', '/img/beer.webp', '/img/grill.webp', '/img/fire.webp', '/img/disco.webp',
+    '/img/mussels.webp', '/img/cocktails.webp', '/img/drink.webp', '/img/bar-shelf.webp',
+    '/img/hall-people.webp', '/img/hall-lamps.webp', '/img/hero-garland.webp'];
+
   function renderContent() {
     return '<h2 class="sec">Акции</h2>' + A.promos.map(function (p) {
       return '<div class="item"><div class="item-h"><div class="item-t">' + esc(p.title) + '</div>' +
         '<span class="badge ' + (p.active ? 'b-confirmed' : 'b-cancelled') + '">' +
         (p.active ? 'показана' : 'скрыта') + '</span></div>' +
-        '<div class="item-b"><input class="inp" data-ptitle="' + esc(p.id) + '" value="' + esc(p.title) + '" ' +
+        '<div class="item-b">' +
+        '<input class="inp" data-ptitle="' + esc(p.id) + '" value="' + esc(p.title) + '" ' +
         'style="margin-bottom:6px">' +
         '<textarea class="inp" data-ptext="' + esc(p.id) + '">' + esc(p.text) + '</textarea>' +
         '<div class="add-grid" style="margin-top:6px">' +
         '<input class="inp" data-pbadge="' + esc(p.id) + '" value="' + esc(p.badge) + '" placeholder="бейдж">' +
         '<input class="inp" data-pprice="' + esc(p.id) + '" value="' + esc(p.price) + '" placeholder="цена"></div>' +
-        '<input class="inp" data-pdetails="' + esc(p.id) + '" value="' + esc(p.details) + '" placeholder="условия" style="margin-top:6px">' +
+        '<div class="add-grid" style="margin-top:6px">' +
+        '<select class="inp" data-pimg="' + esc(p.id) + '">' +
+          ART.map(function (a) {
+            return '<option value="' + esc(a) + '"' + (a === (p.img || '') ? ' selected' : '') + '>' +
+              (a ? a.replace('/img/', 'фото: ') : '— без фото —') + '</option>';
+          }).join('') + '</select>' +
+        '<select class="inp" data-paccent="' + esc(p.id) + '">' +
+          '<option value="gold"' + (p.accent !== 'red' ? ' selected' : '') + '>золотой</option>' +
+          '<option value="red"' + (p.accent === 'red' ? ' selected' : '') + '>красный</option>' +
+        '</select></div>' +
+        '<input class="inp" data-pcta="' + esc(p.id) + '" value="' + esc(p.cta || '') +
+        '" placeholder="текст кнопки" style="margin-top:6px">' +
+        '<input class="inp" data-pdetails="' + esc(p.id) + '" value="' + esc(p.details) +
+        '" placeholder="условия" style="margin-top:6px">' +
         '</div><div class="item-actions">' +
         '<button class="btn btn-sm btn-ok" data-psave="' + esc(p.id) + '">Сохранить</button>' +
-        '<button class="btn btn-sm btn-ghost" data-ptoggle="' + esc(p.id) + '" data-active="' + (p.active ? 0 : 1) + '">' +
+        '<button class="btn btn-sm btn-ghost" data-ptoggle="' + esc(p.id) + '" data-active="' +
+        (p.active ? 0 : 1) + '">' +
         (p.active ? 'Скрыть' : 'Показать') + '</button></div></div>';
     }).join('');
   }
@@ -412,6 +431,9 @@
           badge: (($('[data-pbadge="' + id + '"]') || {}).value || ''),
           price: (($('[data-pprice="' + id + '"]') || {}).value || ''),
           details: (($('[data-pdetails="' + id + '"]') || {}).value || ''),
+          img: (($('[data-pimg="' + id + '"]') || {}).value || ''),
+          accent: (($('[data-paccent="' + id + '"]') || {}).value || 'gold'),
+          cta: (($('[data-pcta="' + id + '"]') || {}).value || ''),
           active: 1
         }).then(function () { toast('Сохранено'); load('content'); }).catch(function (err) { toast(err.message, true); });
         return;
@@ -426,6 +448,9 @@
           badge: (($('[data-pbadge="' + pid + '"]') || {}).value || ''),
           price: (($('[data-pprice="' + pid + '"]') || {}).value || ''),
           details: (($('[data-pdetails="' + pid + '"]') || {}).value || ''),
+          img: (($('[data-pimg="' + pid + '"]') || {}).value || ''),
+          accent: (($('[data-paccent="' + pid + '"]') || {}).value || 'gold'),
+          cta: (($('[data-pcta="' + pid + '"]') || {}).value || ''),
           active: +pt.getAttribute('data-active')
         }).then(function () { load('content'); }).catch(function (err) { toast(err.message, true); });
         return;

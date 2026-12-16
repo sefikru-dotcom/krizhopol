@@ -108,10 +108,27 @@ def now_iso():
     return datetime.now(MSK).strftime('%Y-%m-%d %H:%M:%S')
 
 
+def migrate(conn):
+    """Досыпает новые колонки в существующую БД (идемпотентно)."""
+    want = {
+        'promos': [('img', "TEXT DEFAULT ''"), ('img_alt', "TEXT DEFAULT ''"),
+                   ('accent', "TEXT DEFAULT 'gold'"), ('cta', "TEXT DEFAULT ''")],
+        'events': [('img', "TEXT DEFAULT ''"), ('img_alt', "TEXT DEFAULT ''"),
+                   ('accent', "TEXT DEFAULT 'gold'")],
+    }
+    for table, cols in want.items():
+        have = {r['name'] for r in conn.execute('PRAGMA table_info(%s)' % table)}
+        for name, decl in cols:
+            if name not in have:
+                conn.execute('ALTER TABLE %s ADD COLUMN %s %s' % (table, name, decl))
+    conn.commit()
+
+
 def init_db():
     DATA.mkdir(parents=True, exist_ok=True)
     conn = db()
     conn.executescript(SCHEMA)
+    migrate(conn)
     # Меню: если пусто — сид из content.py
     n = conn.execute('SELECT COUNT(*) c FROM menu_items').fetchone()['c']
     if not n:
@@ -130,19 +147,33 @@ def init_db():
     n = conn.execute('SELECT COUNT(*) c FROM promos').fetchone()['c']
     if not n:
         for i, p in enumerate(C.PROMOS):
-            conn.execute('INSERT INTO promos (id,badge,title,text,price,price_note,details,sort) '
-                         'VALUES (?,?,?,?,?,?,?,?)',
+            conn.execute('INSERT INTO promos (id,badge,title,text,price,price_note,details,'
+                         'img,img_alt,accent,cta,sort) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
                          (p['id'], p['badge'], p['title'], p['text'], p['price'],
-                          p['price_note'], p['details'], i))
+                          p['price_note'], p['details'], p.get('img', ''),
+                          p.get('img_alt', ''), p.get('accent', 'gold'),
+                          p.get('cta', 'Забронировать'), i))
         conn.commit()
     n = conn.execute('SELECT COUNT(*) c FROM events').fetchone()['c']
     if not n:
         for i, e in enumerate(C.EVENTS):
-            conn.execute('INSERT INTO events (id,date,time,title,text,tags,cta,status,sort) '
-                         'VALUES (?,?,?,?,?,?,?,?,?)',
+            conn.execute('INSERT INTO events (id,date,time,title,text,tags,cta,status,'
+                         'img,img_alt,accent,sort) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
                          (e['id'], e['date'], e['time'], e['title'], e['text'],
-                          json.dumps(e['tags'], ensure_ascii=False), e['cta'], e['status'], i))
+                          json.dumps(e['tags'], ensure_ascii=False), e['cta'], e['status'],
+                          e.get('img', ''), e.get('img_alt', ''), e.get('accent', 'gold'), i))
         conn.commit()
+    # Бэкфилл оформления для записей, созданных до появления колонок
+    for p in C.PROMOS:
+        conn.execute("UPDATE promos SET img=?, img_alt=?, accent=?, cta=? "
+                     "WHERE id=? AND (img IS NULL OR img='')",
+                     (p.get('img', ''), p.get('img_alt', ''), p.get('accent', 'gold'),
+                      p.get('cta', 'Забронировать'), p['id']))
+    for e in C.EVENTS:
+        conn.execute("UPDATE events SET img=?, img_alt=?, accent=? "
+                     "WHERE id=? AND (img IS NULL OR img='')",
+                     (e.get('img', ''), e.get('img_alt', ''), e.get('accent', 'gold'), e['id']))
+    conn.commit()
     conn.close()
 
 
@@ -874,11 +905,17 @@ class Handler(BaseHTTPRequestHandler):
                 pid = clean(b.get('id'), 40)
                 if not pid:
                     return self._err(400, 'id')
-                conn.execute('UPDATE promos SET badge=?,title=?,text=?,price=?,price_note=?,details=?,active=? '
-                             'WHERE id=?',
+                img = clean(b.get('img'), 200)
+                if img and not img.startswith('/img/'):
+                    return self._err(400, 'Фото должно быть из /img/')
+                conn.execute('UPDATE promos SET badge=?,title=?,text=?,price=?,price_note=?,'
+                             'details=?,img=?,img_alt=?,accent=?,cta=?,active=? WHERE id=?',
                              (clean(b.get('badge'), 40), clean(b.get('title'), 120),
                               clean(b.get('text'), 600), clean(b.get('price'), 40),
                               clean(b.get('price_note'), 80), clean(b.get('details'), 300),
+                              img, clean(b.get('img_alt'), 160),
+                              'red' if b.get('accent') == 'red' else 'gold',
+                              clean(b.get('cta'), 40) or 'Забронировать',
                               1 if b.get('active', 1) else 0, pid))
                 conn.commit()
                 return self._json(200, {'ok': True})
@@ -886,11 +923,17 @@ class Handler(BaseHTTPRequestHandler):
                 eid = clean(b.get('id'), 40)
                 if not eid:
                     return self._err(400, 'id')
-                conn.execute('UPDATE events SET date=?,time=?,title=?,text=?,tags=?,cta=?,status=? WHERE id=?',
+                img = clean(b.get('img'), 200)
+                if img and not img.startswith('/img/'):
+                    return self._err(400, 'Фото должно быть из /img/')
+                conn.execute('UPDATE events SET date=?,time=?,title=?,text=?,tags=?,cta=?,status=?,'
+                             'img=?,img_alt=?,accent=? WHERE id=?',
                              (clean(b.get('date'), 60), clean(b.get('time'), 60),
                               clean(b.get('title'), 160), clean(b.get('text'), 800),
                               json.dumps(b.get('tags') or [], ensure_ascii=False),
-                              clean(b.get('cta'), 60), clean(b.get('status'), 20) or 'open', eid))
+                              clean(b.get('cta'), 60), clean(b.get('status'), 20) or 'open',
+                              img, clean(b.get('img_alt'), 160),
+                              'red' if b.get('accent') == 'red' else 'gold', eid))
                 conn.commit()
                 return self._json(200, {'ok': True})
             if rest == '/notify':

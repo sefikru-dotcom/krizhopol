@@ -186,8 +186,10 @@
       ['karaoke', 'Караоке', 'mic'],
       ['contacts', 'Контакты', 'pin']
     ];
+    // «Акции» и «Афиша» — подразделы главной, поэтому подсвечивают её таб
+    var active = { promos: 'home', events: 'home' }[S.screen] || S.screen;
     return '<nav class="nav"><div class="nav-in">' + items.map(function (it) {
-      return '<button class="nav-btn' + (S.screen === it[0] ? ' on' : '') + '" data-nav="' + it[0] + '">' +
+      return '<button class="nav-btn' + (active === it[0] ? ' on' : '') + '" data-nav="' + it[0] + '">' +
         ico(it[2]) + '<span>' + it[1] + '</span></button>';
     }).join('') + '</div></nav>';
   }
@@ -196,7 +198,6 @@
     var d = S.data;
     var b = d.brand;
     var st = d.state.bar;
-    var promo = d.promos[0];
     var ev = d.events[0];
     return '<div class="screen">' +
       '<section class="hero"><div class="hero-img" id="heroImg"></div><div class="hero-scrim"></div>' +
@@ -218,9 +219,10 @@
           tile('book', 'Бронь стола', 'Зал, «Союз» или банкет', '/img/hall-people.webp') +
           tile('contacts', 'Как добраться', b.address_short, '/img/hall-lamps.webp') +
         '</div>' +
-        (promo ? '<section class="sec"><div class="sec-head"><h2 class="sec-title">Акции</h2>' +
+        (d.promos && d.promos.length ? '<section class="sec"><div class="sec-head">' +
+          '<h2 class="sec-title">Акции</h2>' +
           '<button class="sec-more" data-nav="promos">все</button></div>' +
-          promoCard(promo) + '</section>' : '') +
+          d.promos.map(function (p) { return promoCard(p, true); }).join('') + '</section>' : '') +
         (ev ? '<section class="sec"><div class="sec-head"><h2 class="sec-title">Афиша</h2>' +
           '<button class="sec-more" data-nav="events">все</button></div>' +
           eventCard(ev, true) + '</section>' : '') +
@@ -245,21 +247,47 @@
       '<span class="tile-s">' + esc(sub) + '</span></button>';
   }
 
-  function promoCard(p) {
-    return '<div class="promo"><span class="promo-badge">' + esc(p.badge) + '</span>' +
-      '<h3>' + esc(p.title) + '</h3><p>' + esc(p.text) + '</p>' +
-      '<div class="promo-price"><b>' + esc(p.price) + '</b><span>' + esc(p.price_note) + '</span></div>' +
-      '<div class="promo-note">' + esc(p.details) + '</div></div>';
+  function promoCard(p, mini) {
+    var accent = p.accent === 'red' ? 'red' : 'gold';
+    return '<div class="promo ' + accent + (mini ? ' mini' : '') + '">' +
+      '<div class="promo-media">' +
+        (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.img_alt || '') +
+          '" loading="lazy" decoding="async">' : '') +
+        '<div class="promo-scrim"></div>' +
+        '<span class="promo-badge">' + esc(p.badge) + '</span>' +
+      '</div>' +
+      '<div class="promo-in">' +
+        '<h3>' + esc(p.title) + '</h3>' +
+        '<p class="promo-text">' + esc(p.text) + '</p>' +
+        '<div class="promo-deal">' +
+          '<div class="promo-price"><b' + (/^\d/.test(p.price) ? '' : ' class="txt"') + '>' +
+            esc(p.price) + '</b></div>' +
+          (p.price_note ? '<div class="promo-price-note">' + esc(p.price_note) + '</div>' : '') +
+        '</div>' +
+        '<div class="promo-note">' + ico('info') + '<span>' + esc(p.details) + '</span></div>' +
+        '<button class="promo-cta" data-nav="book">' + ico('cal') +
+          esc(p.cta || 'Забронировать') + '</button>' +
+      '</div></div>';
   }
 
   function eventCard(e, compact) {
-    return '<div class="event"><div class="event-top">' +
-      '<div class="event-date">' + esc(e.date) + ' · ' + esc(e.time) + '</div>' +
-      '<h3>' + esc(e.title) + '</h3><p>' + esc(compact ? e.text.slice(0, 190) + (e.text.length > 190 ? '…' : '') : e.text) + '</p>' +
-      '</div><div class="event-tags">' + (e.tags || []).map(function (t) {
+    var accent = e.accent === 'red' ? 'red' : 'gold';
+    return '<div class="event ' + accent + '">' +
+      '<div class="event-media">' +
+        (e.img ? '<img src="' + esc(e.img) + '" alt="' + esc(e.img_alt || '') +
+          '" loading="lazy" decoding="async">' : '') +
+        '<div class="event-scrim"></div>' +
+        '<div class="event-when"><span class="event-date">' + esc(e.date) + '</span>' +
+          '<span class="event-time">' + esc(e.time) + '</span></div>' +
+      '</div>' +
+      '<div class="event-body"><h3>' + esc(e.title) + '</h3><p>' +
+        esc(compact ? e.text.slice(0, 150) + (e.text.length > 150 ? '…' : '') : e.text) +
+      '</p></div>' +
+      '<div class="event-tags">' + (e.tags || []).map(function (t) {
         return '<span class="tag">' + esc(t) + '</span>';
       }).join('') + '</div>' +
-      '<div class="event-cta"><button class="btn btn-sm" data-nav="book">' + esc(e.cta) + '</button></div></div>';
+      '<div class="event-cta"><button class="btn" data-nav="book">' + esc(e.cta) + '</button></div>' +
+      '</div>';
   }
 
   function helpLink() {
@@ -559,9 +587,12 @@
   function screenPromos() {
     var d = S.data;
     return '<div class="screen"><div class="wrap">' +
-      '<div class="sec" style="padding:18px 0 4px"><h1 style="font-size:26px">Акции</h1></div>' +
-      '<div class="sec" style="padding-top:12px">' + d.promos.map(promoCard).join('') + '</div>' +
-      helpLink() + '</div></div>';
+      '<div class="sec" style="padding:18px 0 4px"><h1 style="font-size:26px">Акции</h1>' +
+      '<p class="muted" style="font-size:13px;margin-top:4px">' +
+        'Выгодные условия на бар, кухню и закрытые вечера</p></div>' +
+      '<div class="sec" style="padding-top:12px">' +
+        d.promos.map(function (p) { return promoCard(p, false); }).join('') +
+      '</div>' + helpLink() + '</div></div>';
   }
 
   // ---------- контакты ----------
@@ -1018,14 +1049,15 @@
       mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
       pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
       phone: '<path d="M6.6 3h3l1.6 4-2 1.4a12 12 0 0 0 5.4 5.4l1.4-2 4 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.2 2 2 0 0 1 6.6 3z"/>',
-      bag: '<path d="M6 8h12l-1 13H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+      bag: '<path d="M4.5 8h15a1 1 0 0 1 1 1.1l-1.3 11.2a1.5 1.5 0 0 1-1.5 1.3H6.3a1.5 1.5 0 0 1-1.5-1.3L3.5 9.1A1 1 0 0 1 4.5 8z"/><path d="M8.5 8V6.2a3.5 3.5 0 0 1 7 0V8"/>',
       search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       route: '<path d="M4 19h4a4 4 0 0 0 4-4V9a4 4 0 0 1 4-4h4"/><path d="m17 2 3 3-3 3"/><circle cx="4" cy="19" r="2"/>',
       vk: '<path d="M4 8h2c.6 3 1.8 5 3 6V8h2v4c1-.4 2-1.6 2.6-4H16c-.4 2-1.4 3.4-2.4 4 1 .6 2.2 2 2.8 3.6h-2.4c-.5-1.2-1.4-2.4-2.6-2.8V16H9.6C6.4 16 4.6 13 4 8z"/>',
       star: '<path d="m12 3.5 2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.9l6.1-.8z"/>',
-      ext: '<path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+      ext: '<path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>'
     }[name] || '';
     return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
       'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';

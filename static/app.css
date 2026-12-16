@@ -175,21 +175,54 @@ svg{flex:0 0 auto}
 .tile-s{font-size:12px;color:#C3B4A0}
 .tile:active{border-color:var(--line-2)}
 
-/* ---------- акции ---------- */
+/* ---------- акции: постеры ---------- */
 .promo{
-  border-radius:var(--r);border:1px solid var(--line);background:
-   linear-gradient(135deg, rgba(196,36,42,.14), transparent 55%), var(--surface);
-  padding:16px;margin-bottom:10px;position:relative;overflow:hidden;
+  position:relative;overflow:hidden;margin-bottom:14px;
+  border-radius:var(--r);border:1px solid var(--line-2);
+  background:var(--surface);
 }
-.promo-badge{position:absolute;top:0;right:0;background:var(--accent);color:#fff;
-  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;
-  border-bottom-left-radius:10px}
-.promo h3{font-size:17px;margin-bottom:6px;padding-right:70px}
-.promo p{font-size:13.5px;color:#CFC2B2;margin-bottom:10px}
-.promo-price{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
-.promo-price b{font-size:24px;color:var(--gold);letter-spacing:-.01em}
-.promo-price span{font-size:12px;color:var(--muted)}
-.promo-note{font-size:11.5px;color:var(--muted-2)}
+.promo::after{content:'';position:absolute;inset:0;pointer-events:none;
+  border-radius:inherit;
+  box-shadow:inset 0 0 0 1px rgba(255,246,233,.05), inset 0 -80px 70px -50px rgba(0,0,0,.7)}
+.promo.red{--pa:#E44A3F;--pa-dim:rgba(228,74,63,.5)}
+.promo.gold{--pa:#D9A441;--pa-dim:rgba(217,164,65,.5)}
+.promo-media{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--surface-3)}
+.promo-media img{width:100%;height:100%;object-fit:cover;
+  filter:saturate(.92) brightness(.86);transform:scale(1.01)}
+.promo-scrim{position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(12,10,9,.97) 4%, rgba(12,10,9,.82) 38%,
+    rgba(12,10,9,.42) 68%, rgba(12,10,9,.3) 100%)}
+.promo-badge{position:absolute;top:10px;left:10px;z-index:2;
+  background:rgba(18,13,10,.82);color:#FCF3E4;font-size:10px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;padding:6px 11px;border-radius:99px;
+  border:1px solid rgba(255,246,233,.22);backdrop-filter:blur(3px);
+  box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.promo-in{position:relative;z-index:2;margin-top:-56px;padding:0 16px 16px}
+.promo h3{font-size:21px;line-height:1.18;margin-bottom:7px;letter-spacing:-.02em;
+  text-shadow:0 2px 12px rgba(0,0,0,.75);text-wrap:balance}
+.promo-text{font-size:13px;color:#E6D9C9;line-height:1.45;margin-bottom:13px;
+  text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.promo-deal{display:flex;flex-direction:column;gap:5px;
+  padding:12px 0 13px;margin-bottom:12px;border-top:1px solid rgba(255,246,233,.1)}
+.promo-price{display:flex;align-items:baseline;gap:7px;min-width:0;flex-wrap:wrap}
+.promo-price b{font-size:30px;line-height:1;color:var(--gold);letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;text-shadow:0 2px 16px rgba(0,0,0,.5)}
+.promo-price b.txt{font-size:21px;letter-spacing:0}
+.promo-price-note{font-size:12px;color:#B4A48F;line-height:1.35}
+.promo-note{font-size:11px;color:var(--muted-2);line-height:1.4;margin-bottom:13px;
+  display:flex;align-items:flex-start;gap:6px}
+.promo-note svg{width:13px;height:13px;margin-top:1px;color:var(--muted-2)}
+.promo-cta{width:100%;min-height:48px;font-size:14.5px;
+  background:var(--accent);color:var(--accent-text);border-radius:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  letter-spacing:.01em;transition:transform .12s ease, filter .12s ease;box-shadow:0 6px 18px rgba(196,36,42,.28)}
+.promo-cta:active{transform:scale(.985);filter:brightness(1.08)}
+.promo-cta svg{width:17px;height:17px}
+@media (hover:hover){.promo-cta:hover{filter:brightness(1.1)}}
+/* компактная карточка на главной — та же логика, но ниже */
+.promo.mini .promo-media{aspect-ratio:16/9}
+.promo.mini h3{font-size:19px}
+.promo.mini .promo-text{display:none}
 
 /* ---------- меню ---------- */
 .menu-tools{position:sticky;top:calc(var(--head-h) + env(safe-area-inset-top,0px));z-index:30;
@@ -319,14 +352,38 @@ textarea.inp{height:auto;min-height:84px;padding:12px 14px;resize:vertical;line-
   background:var(--surface);text-align:left;min-height:32px}
 .song:active{border-color:var(--accent);color:var(--text)}
 
-/* ---------- афиша ---------- */
-.event{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);margin-bottom:12px}
-.event-top{padding:14px 15px 0}
-.event-date{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
-.event h3{font-size:19px;margin:7px 0 8px;line-height:1.2}
-.event p{font-size:13.5px;color:#CFC2B2}
+/* ---------- афиша: фото-баннеры ---------- */
+.event{position:relative;overflow:hidden;border:1px solid var(--line-2);
+  border-radius:var(--r);background:var(--surface);margin-bottom:14px}
+.event.red{--ea:#E44A3F}
+.event.gold{--ea:#D9A441}
+.event-media{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--surface-3)}
+.event-media img{width:100%;height:100%;object-fit:cover;
+  filter:saturate(.9) brightness(.8)}
+.event-scrim{position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(12,10,9,.97) 2%, rgba(12,10,9,.8) 40%,
+    rgba(12,10,9,.34) 72%, rgba(12,10,9,.22) 100%)}
+.event-when{position:absolute;left:0;right:0;bottom:0;z-index:2;
+  padding:0 15px 13px;display:flex;flex-direction:column;gap:3px}
+.event-date{font-size:15px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ea);font-weight:800;line-height:1.2;text-wrap:balance;
+  text-shadow:0 2px 12px rgba(0,0,0,.95), 0 0 22px rgba(0,0,0,.7)}
+.event-time{font-size:12.5px;color:#EDE2D4;font-weight:600;line-height:1.25;
+  text-shadow:0 1px 10px rgba(0,0,0,.95)}
+.event-body{position:relative;z-index:2;padding:13px 15px 0}
+.event h3{font-size:19px;line-height:1.2;margin-bottom:8px;letter-spacing:-.015em;
+  text-wrap:balance}
+.event p{font-size:13px;color:#D8CBBA;line-height:1.45}
 .event-tags{display:flex;flex-wrap:wrap;gap:6px;margin:11px 15px 0}
+.event-tags .tag{border-color:rgba(255,246,233,.14);background:rgba(255,246,233,.06);
+  color:#E2D5C5}
 .event-cta{padding:13px 15px 15px}
+.event-cta .btn{width:100%;min-height:46px;background:var(--ea);color:#160F0B;
+  font-weight:800;border-radius:11px}
+.event-cta .btn:active{filter:brightness(1.08)}
+.event-foot{display:flex;align-items:center;gap:7px;font-size:11px;
+  color:var(--muted-2);padding:0 15px 15px;margin-top:-2px}
+.event-foot svg{width:13px;height:13px}
 
 /* ---------- отзывы ---------- */
 .rev{display:flex;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line)}

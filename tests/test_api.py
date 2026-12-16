@@ -79,6 +79,16 @@ class ApiTest(unittest.TestCase):
             return e.code, json.loads(e.read().decode() or '{}')
 
     @classmethod
+    def head(cls, path):
+        """Статус GET-запроса без разбора JSON (для статики)."""
+        req = urllib.request.Request(cls.base() + path, method='GET')
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status, r.headers.get('Content-Type', '')
+        except urllib.error.HTTPError as e:
+            return e.code, e.headers.get('Content-Type', '')
+
+    @classmethod
     def base(cls):
         return f'http://127.0.0.1:{cls.port}'
 
@@ -93,6 +103,24 @@ class ApiTest(unittest.TestCase):
         self.assertGreaterEqual(items, 150, 'меню должно быть полным')
         self.assertTrue(d['zones'])
         self.assertTrue(d['faq'])
+
+    def test_promos_and_events_have_artwork(self):
+        """Акции и афиша несут фото, акцент и кнопку действия."""
+        _, d = self.get('/api/site')
+        self.assertTrue(d['promos'], 'акции есть')
+        for p in d['promos']:
+            self.assertTrue(p['img'].startswith('/img/'), p['id'])
+            self.assertTrue(p['img'].endswith('.webp'), p['id'])
+            self.assertIn(p['accent'], ('gold', 'red'), p['id'])
+            self.assertTrue(p['cta'], p['id'])
+            self.assertTrue(p['img_alt'], p['id'])
+        self.assertTrue(d['events'], 'афиша есть')
+        for e in d['events']:
+            self.assertTrue(e['img'].startswith('/img/'), e['id'])
+            self.assertIn(e['accent'], ('gold', 'red'), e['id'])
+        for p in d['promos'] + d['events']:
+            st, _ = self.head(p['img'])
+            self.assertEqual(st, 200, 'файл на месте: ' + p['img'])
 
     def test_menu_has_bar_and_kitchen(self):
         _, d = self.get('/api/site')
