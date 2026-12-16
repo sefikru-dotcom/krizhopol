@@ -9,7 +9,6 @@
     src: 'direct',
     menuCat: 'all',
     query: '',
-    barMode: false,
     booking: { zone: null, date: null, time: null, guests: 2 },
     avail: null,
     reviewRating: 5,
@@ -270,8 +269,8 @@
   // ---------- меню ----------
   function screenMenu() {
     var d = S.data;
-    var cats = d.menu.filter(function (s) { return S.barMode ? true : !s.bar; });
-    var list = cats.map(function (s) { return s; });
+    // Все разделы видны в чипах сразу: бар не спрятан за отдельной кнопкой.
+    var cats = d.menu;
     return '<div class="screen"><div class="wrap">' +
       '<div class="sec" style="padding:18px 0 0"><h1 style="font-size:26px">Меню</h1>' +
       '<p class="muted" style="font-size:13px;margin-top:4px">Цены актуальны на ' + esc(d.server_time) +
@@ -282,8 +281,7 @@
           'autocomplete="off" enterkeyhint="search">' +
           '<button class="search-clear hidden" id="qClear" aria-label="Очистить">×</button></div>' +
         '<div class="cats" id="cats">' +
-          '<button class="chip' + (!S.barMode && S.menuCat === 'all' ? ' on' : '') + '" data-cat="all">Всё меню</button>' +
-          '<button class="chip' + (S.barMode ? ' on' : '') + '" data-cat="bar">Бар</button>' +
+          '<button class="chip' + (S.menuCat === 'all' ? ' on' : '') + '" data-cat="all">Всё меню</button>' +
           cats.map(function (s) {
             return '<button class="chip' + (S.menuCat === s.id ? ' on' : '') + '" data-cat="' + esc(s.id) + '">' +
               esc(s.name) + '</button>';
@@ -298,22 +296,21 @@
   function menuBody() {
     var d = S.data;
     var q = S.query.trim().toLowerCase();
-    var cats = d.menu.filter(function (s) {
-      if (S.barMode) return true;
-      return !s.bar;
-    });
-    if (S.menuCat !== 'all' && S.menuCat !== 'bar') {
-      cats = cats.filter(function (s) { return s.id === S.menuCat; });
-    }
-    if (S.menuCat === 'bar') {
-      cats = d.menu.filter(function (s) { return s.bar; });
+    var cats = d.menu;
+    // «Всё меню» — действительно всё, включая бар: иначе терялись 60 позиций
+    // барной карты, и поиск «мохито» не находил коктейли.
+    if (S.menuCat !== 'all') {
+      cats = d.menu.filter(function (s) { return s.id === S.menuCat; });
     }
     var html = '';
     var shown = 0;
     cats.forEach(function (sec) {
+      // Совпадение по названию раздела («пиво», «кальян») показывает раздел целиком:
+      // иначе поиск «пиво» не находил ни одной позиции, т.к. в названиях его нет.
+      var secHit = q && (sec.name + ' ' + (sec.note || '')).toLowerCase().indexOf(q) >= 0;
       var items = sec.items.filter(function (it) {
         if (!q) return true;
-        return (it.title + ' ' + it.desc).toLowerCase().indexOf(q) >= 0;
+        return secHit || (it.title + ' ' + it.desc).toLowerCase().indexOf(q) >= 0;
       });
       if (!items.length) return;
       shown += items.length;
@@ -851,12 +848,10 @@
       if (add) { addToCart(+add.getAttribute('data-add')); return; }
       var cat = t.closest('[data-cat]');
       if (cat) {
-        var c = cat.getAttribute('data-cat');
-        if (c === 'bar') { S.barMode = true; S.menuCat = 'all'; }
-        else { S.barMode = false; S.menuCat = c; }
+        S.menuCat = cat.getAttribute('data-cat');
         $('#menuBody').innerHTML = menuBody();
         $$('#cats .chip').forEach(function (x) {
-          x.classList.toggle('on', x.getAttribute('data-cat') === c);
+          x.classList.toggle('on', x.getAttribute('data-cat') === S.menuCat);
         });
         return;
       }

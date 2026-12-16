@@ -242,6 +242,14 @@ def clean(s, limit=500):
     return re.sub(r'\s+', ' ', (s or '')).strip()[:limit]
 
 
+def human_now():
+    """Дата и время для людей: «16 декабря, 04:19» — без ISO в интерфейсе."""
+    months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля',
+              'августа', 'сентября', 'октября', 'ноября', 'декабря']
+    n = datetime.now(MSK)
+    return f'{n.day} {months[n.month - 1]}, {n:%H:%M}'
+
+
 def valid_date(s):
     try:
         d = datetime.strptime(s, '%Y-%m-%d').date()
@@ -295,7 +303,7 @@ def site_payload():
         'karaoke': C.KARAOKE,
         'faq': [{'q': q, 'a': a} for q, a in C.FAQ],
         'menu': menu_payload(),
-        'server_time': datetime.now(MSK).strftime('%Y-%m-%d %H:%M'),
+        'server_time': human_now(),
         'demo': True,
     }
 

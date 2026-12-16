@@ -195,8 +195,9 @@ svg{flex:0 0 auto}
 .menu-tools{position:sticky;top:calc(var(--head-h) + env(safe-area-inset-top,0px));z-index:30;
   background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .search{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
-  border-radius:12px;padding:0 12px;height:46px}
-.search input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:15px}
+  border-radius:12px;padding:0 12px;height:46px;min-width:0}
+.search input{flex:1 1 auto;width:100%;min-width:0;background:none;border:0;outline:none;font-size:15px}
+.search input::-webkit-search-cancel-button{display:none}
 .search input::placeholder{color:var(--muted-2)}
 .search svg{color:var(--muted)}
 .search-clear{color:var(--muted);font-size:18px;line-height:1;padding:6px;margin-right:-6px}

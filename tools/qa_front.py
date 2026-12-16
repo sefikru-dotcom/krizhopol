@@ -140,10 +140,11 @@ def main():
         if shots: c.shot(shots / '02-menu-search.png', full=True)
         c.js('(()=>{const q=document.getElementById("q"); q.value=""; q.dispatchEvent(new Event("input",{bubbles:true}))})()')
         time.sleep(0.3)
-        c.js('document.querySelector(\'[data-cat="bar"]\').click()')
+        # барные разделы теперь в общем списке чипов — открываем «Коктейли»
+        c.js('document.querySelector(\'[data-cat="cocktails"]\').click()')
         time.sleep(0.4)
         bar_rows = c.js('document.querySelectorAll(".row").length')
-        ok('меню: барный раздел', bar_rows > 20, f'{bar_rows}')
+        ok('меню: барный раздел', bar_rows > 5, f'{bar_rows}')
         if shots: c.shot(shots / '03-menu-bar.png', full=True)
 
         # добавление в корзину
