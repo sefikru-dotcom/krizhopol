@@ -34,6 +34,8 @@ START_TS = time.time()
 
 _rate_lock = threading.Lock()
 _rate = {}
+# Диагностика: писать причину каждого отказа и строки доступа в stdout.
+_DEBUG = bool(os.environ.get('KRIZHOPOL_DEBUG'))
 
 
 # --------------------------------------------------------------------------
@@ -356,6 +358,9 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, obj)
 
     def _err(self, code, msg):
+        # Причина отказа видна в журнале: без этого 400 неотличим от 400.
+        if code >= 400 and _DEBUG:
+            print(f'  ! {code} {self.path} → {msg}', flush=True)
         self._json(code, {'error': msg})
 
     def _body(self):

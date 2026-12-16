@@ -175,9 +175,13 @@ def main():
         ok('бронь: даты', c.js('document.querySelectorAll(".date-btn").length') >= 14)
         ok('бронь: слоты', c.js('document.querySelectorAll(".slot").length') > 3)
         if shots: c.shot(shots / '06-book.png', full=True)
-        c.js('document.querySelector(\'.slot:not([disabled])\').click();'
-             'document.querySelector("#bName").value="Проверка";'
+        # Клик по слоту и отправку разводим: в одном синхронном вызове JS
+        # состояние формы не успевает примениться, и бронь уходит без времени.
+        c.js('document.querySelector(\'.slot:not([disabled])\').click()')
+        time.sleep(0.4)
+        c.js('document.querySelector("#bName").value="Проверка";'
              'document.querySelector("#bPhone").value="+79624224220"')
+        time.sleep(0.2)
         c.js('document.querySelector("#bookGo").click()')
         time.sleep(1.5)
         book_alert = c.js('document.querySelector("#bookAlert")?.innerText || ""')
@@ -220,7 +224,8 @@ def main():
         c.goto(url + '/admin.html')
         time.sleep(1.0)
         ok('админка: вход показан', c.js('!!document.querySelector("#loginForm")'))
-        c.js('document.querySelector("#pass").value="Demo_krizhopol_2026";'
+        admin_pass = os.environ.get('KRIZHOPOL_ADMIN_PASSWORD', 'Demo_krizhopol_2026')
+        c.js('document.querySelector("#pass").value=' + json.dumps(admin_pass) + ';'
              'document.querySelector("#loginForm").dispatchEvent(new Event("submit",{cancelable:true}))')
         time.sleep(1.6)
         ok('админка: панель открылась', c.js('!document.getElementById("panel").classList.contains("hidden")'))
