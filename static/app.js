@@ -408,8 +408,12 @@
       var left = avail ? avail[s] : null;
       var dis = left === 0 ? ' disabled' : '';
       var on = S.booking.time === s ? ' on' : '';
-      var tail = (left != null && left > 0 && left < 3) ? ' ·' + left : '';
-      return '<button class="slot' + on + '" data-slot="' + s + '"' + dis + '>' + s + tail + '</button>';
+      // Остаток мест показываем отдельной строкой со словом: «18:00 · 2»
+      // читалось как непонятно что (2 стола? 2 гостя?).
+      var tail = (left != null && left > 0 && left < 3)
+        ? '<small class="slot-left">' + left + (left === 1 ? ' место' : ' места') + '</small>' : '';
+      return '<button class="slot' + on + '" data-slot="' + s + '"' + dis + '>' +
+        '<span class="slot-t">' + s + '</span>' + tail + '</button>';
     }).join('');
   }
 

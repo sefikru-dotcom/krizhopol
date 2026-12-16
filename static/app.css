@@ -280,7 +280,12 @@ textarea.inp{height:auto;min-height:84px;padding:12px 14px;resize:vertical;line-
 .slot{
   min-height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);
   font-size:14px;font-weight:600;display:grid;place-items:center;position:relative;
+  line-height:1.15;padding:5px 2px;
 }
+.slot-t{display:block}
+.slot-left{display:block;font-size:9.5px;font-weight:600;color:var(--gold);
+  letter-spacing:.01em;margin-top:1px;white-space:nowrap}
+.slot.on .slot-left{color:#FFE2B0}
 .slot.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .slot[disabled]{opacity:.35;text-decoration:line-through}
 .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line-2);border-radius:12px;
