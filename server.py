@@ -490,6 +490,7 @@ class Handler(BaseHTTPRequestHandler):
             '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png',
             '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
             '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8',
+            '.xml': 'application/xml; charset=utf-8',
         }.get(f.suffix.lower(), 'application/octet-stream')
         cache = 'no-cache'
         if f.suffix.lower() in ('.webp', '.jpg', '.png', '.svg', '.woff2'):
