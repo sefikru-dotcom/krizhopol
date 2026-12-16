@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Проверка синтаксиса
+        run: |
+          python -m py_compile server.py content.py
+          python -m py_compile tools/make_icons.py tools/qa_front.py tests/test_api.py
+      - name: Тесты API
+        run: python -m unittest discover -s tests -v
+      - name: Проверка контента
+        run: |
+          python - <<'PY'
+          import content as C
+          items = sum(len(s['items']) for s in C.MENU)
+          assert items >= 150, f'мало позиций: {items}'
+          for s in C.MENU:
+              for it in s['items']:
+                  assert it['p'] > 0, it['t']
+                  assert it['t'].strip(), it
+          assert C.BRAND['slug'] == 'krizhopol'
+          assert len(C.ZONES) == 3
+          for z in C.ZONES:
+              assert z['id'] in C.BOOK_SLOTS, z['id']
+          print('content ok:', items, 'позиций,', len(C.MENU), 'разделов')
+          PY

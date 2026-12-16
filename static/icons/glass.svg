@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="34%" r="78%">
+      <stop offset="0" stop-color="#2C1C15"/>
+      <stop offset="62%" stop-color="#170F0C"/>
+      <stop offset="100%" stop-color="#0C0908"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0CE84"/>
+      <stop offset="42%" stop-color="#D9A441"/>
+      <stop offset="100%" stop-color="#A5761F"/>
+    </linearGradient>
+    <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E2503F"/>
+      <stop offset="45%" stop-color="#C4242A"/>
+      <stop offset="100%" stop-color="#8C1418"/>
+    </linearGradient>
+    <linearGradient id="glassA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3E2A20"/>
+      <stop offset="100%" stop-color="#241811"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="205" fill="none" stroke="#3A2A1F" stroke-width="3"/>
+
+  <!-- стакан: верх 200..312 по y, ширина 176 сверху, 138 снизу -->
+  <g>
+    <!-- пустая верхняя часть стекла -->
+    <path d="M168 196 H344 L325 386 H187 Z" fill="url(#glassA)" stroke="url(#gold)" stroke-width="9"
+          stroke-linejoin="round"/>
+    <!-- жидкость -->
+    <path d="M174 268 H338 L322 378 H190 Z" fill="url(#liq)"/>
+    <!-- грани-клинья: тень/свет поверх жидкости -->
+    <path d="M174 268 L190 378 H214 L196 268 Z" fill="#E4553F" opacity=".55"/>
+    <path d="M214 268 L236 378 H262 L246 268 Z" fill="#7E1114" opacity=".45"/>
+    <path d="M262 268 L284 378 H308 L300 268 Z" fill="#F07A57" opacity=".30"/>
+    <!-- ребра пустой части -->
+    <path d="M214 200 L236 262" stroke="#4A3426" stroke-width="7" stroke-linecap="round"/>
+    <path d="M262 200 L284 262" stroke="#4A3426" stroke-width="7" stroke-linecap="round"/>
+    <path d="M300 200 L312 262" stroke="#4A3426" stroke-width="6" stroke-linecap="round"/>
+    <!-- линия поверхности -->
+    <path d="M174 268 H338" stroke="#F7E7CE" stroke-width="6" opacity=".8"/>
+    <!-- блик на левой стенке -->
+    <path d="M180 214 L172 254" stroke="#F7E7CE" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+    <!-- ободок -->
+    <path d="M166 196 H346" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
+  </g>
+</svg>

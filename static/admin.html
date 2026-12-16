@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Крыжополь — админка</title>
+<meta name="theme-color" content="#0C0A09">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div id="gate" class="gate">
+  <div class="gate-box">
+    <div class="gate-logo">К</div>
+    <h1>Крыжополь</h1>
+    <p class="muted">Панель заведения</p>
+    <form id="loginForm">
+      <input class="inp" id="pass" type="password" placeholder="Пароль" autocomplete="current-password" required>
+      <div id="gateErr" class="gate-err"></div>
+      <button class="btn" type="submit">Войти</button>
+    </form>
+  </div>
+</div>
+
+<div id="panel" class="panel hidden">
+  <header class="ap-top">
+    <div class="ap-brand"><span class="ap-mark">К</span><span>Крыжополь · панель</span></div>
+    <div class="ap-top-r">
+      <button class="ap-icon" id="refresh" title="Обновить">⟳</button>
+      <button class="ap-icon" id="logout" title="Выйти">⎋</button>
+    </div>
+  </header>
+  <div class="ap-tabs" id="tabs">
+    <button class="tab on" data-tab="overview">Сводка</button>
+    <button class="tab" data-tab="bookings">Брони <span class="cnt" id="cBookings"></span></button>
+    <button class="tab" data-tab="orders">Заказы <span class="cnt" id="cOrders"></span></button>
+    <button class="tab" data-tab="songs">Песни <span class="cnt" id="cSongs"></span></button>
+    <button class="tab" data-tab="reviews">Отзывы <span class="cnt" id="cReviews"></span></button>
+    <button class="tab" data-tab="menu">Меню</button>
+    <button class="tab" data-tab="content">Акции</button>
+    <button class="tab" data-tab="stats">Статистика</button>
+    <button class="tab" data-tab="settings">Настройки</button>
+  </div>
+  <main class="ap-main" id="apMain"></main>
+</div>
+<script src="/admin.js" defer></script>
+</body>
+</html>
