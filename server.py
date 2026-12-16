@@ -173,6 +173,19 @@ def init_db():
         conn.execute("UPDATE events SET img=?, img_alt=?, accent=? "
                      "WHERE id=? AND (img IS NULL OR img='')",
                      (e.get('img', ''), e.get('img_alt', ''), e.get('accent', 'gold'), e['id']))
+    # Одноразово: дата события без года читалась двусмысленно рядом с «2027»
+    done = conn.execute("SELECT value FROM settings WHERE key='events_year_v1'").fetchone()
+    if not done:
+        months = ('январ', 'феврал', 'март', 'апрел', 'май', 'мая', 'июн', 'июл',
+                  'август', 'сентябр', 'октябр', 'ноябр', 'декабр')
+        for e in C.EVENTS:
+            cur = conn.execute('SELECT date FROM events WHERE id=?', (e['id'],)).fetchone()
+            d = (cur['date'] if cur else '') or ''
+            low = d.lower()
+            # год только к настоящим датам («18–30 декабря»), не к расписанию
+            if low and any(m in low for m in months) and not low.rstrip()[-4:].isdigit():
+                conn.execute('UPDATE events SET date=? WHERE id=?', (d + ' 2026', e['id']))
+        conn.execute("INSERT INTO settings (key,value) VALUES ('events_year_v1','1')")
     conn.commit()
     conn.close()
 
